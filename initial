@@ -1,0 +1,56 @@
+#minesweeper
+
+import math
+import random
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+b_list = []
+
+# Define the range from which to pick numbers (inclusive)
+start_range = 1
+end_range = 324
+
+# the number of flags desired given difficulty level
+num_flags = 40
+
+# Generate the list of unique random numbers
+random_numbers_array = random.sample(range(start_range, end_range + 1), num_flags)
+
+
+for i in range(1,325):
+    if i in random_numbers_array:
+        b_list.append(9)
+    elif i not in random_numbers_array:
+        b_list.append(0)
+    else:
+        print("error in defining list process")
+
+convert_array_to_2d = np.array(b_list).reshape(18, 18)
+
+# convert_array_to_2d is your 18x18 grid with 9 for bombs and 0 for empty
+bombs = (convert_array_to_2d == 9).astype(int)   # 1 where bomb, else 0
+
+# pad with a 1-cell border of zeros so edge slices are easy
+p = np.pad(bombs, pad_width=1, mode='constant', constant_values=0)
+
+# sum the 8 neighbors via slicing (top-left, top, top-right, left, right, bottom-left, bottom, bottom-right)
+neighbor_counts = (
+    p[:-2, :-2] + p[:-2, 1:-1] + p[:-2, 2:] +
+    p[1:-1, :-2] +               p[1:-1, 2:] +
+    p[2:,  :-2] + p[2:,  1:-1] + p[2:,  2:]
+)
+
+# keep bombs as 9; fill others with the counts
+final_grid = np.where(bombs == 1, 9, neighbor_counts)
+print("Final Minesweeper Grid:")
+print(final_grid)
+
+
+
+
+
+
+
+
